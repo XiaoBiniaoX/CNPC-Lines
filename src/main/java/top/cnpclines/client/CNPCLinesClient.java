@@ -14,5 +14,6 @@ public final class CNPCLinesClient {
         MessageOverlayRenderer.registerConfigScreen(container);
         NetworkHandler.overlay = ClientMessageOverlay::show;
         NetworkHandler.factionSnapshot = FactionClient::receive;
+        NetworkHandler.storyResult = top.cnpclines.story.client.StoryWorkbench::receive;
     }
 }

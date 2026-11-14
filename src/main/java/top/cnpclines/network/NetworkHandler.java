@@ -12,17 +12,19 @@ public final class NetworkHandler {
     // Installed by the physical client entry point; common classes never reference GUI types.
     public static Consumer<OpenCustomBarOverlayPacket> overlay = packet -> {};
     public static Consumer<CompoundTag> factionSnapshot = data -> {};
+    public static Consumer<top.cnpclines.story.StoryPackets.Result> storyResult = packet -> {};
     private NetworkHandler() {
     }
 
     public static void registerMessages(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1.2");
+        PayloadRegistrar registrar = event.registrar("1.3");
         registrar.playToClient(
             OpenCustomBarOverlayPacket.TYPE,
             OpenCustomBarOverlayPacket.STREAM_CODEC,
             OpenCustomBarOverlayPacket::handle
         );
         FactionPackets.register(registrar);
+        top.cnpclines.story.StoryPackets.register(registrar);
     }
 
     public static void sendToPlayer(ServerPlayer player, OpenCustomBarOverlayPacket packet) {

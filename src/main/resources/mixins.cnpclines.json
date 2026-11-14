@@ -10,7 +10,10 @@
     "client.PacketChatBubbleMixin",
     "client.GuiNpcDisplayMixin",
     "client.NoppesStringUtilsMixin",
-    "client.GuiManageFactionsMixin"
+    "client.GuiManageFactionsMixin",
+    "client.GuiGlobalStoryMixin",
+    "client.StoryScissorMixin",
+    "client.StoryRegistryMixin"
   ],
   "server": []
 }

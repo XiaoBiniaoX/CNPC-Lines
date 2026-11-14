@@ -7,7 +7,7 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import top.cnpclines.command.BinnpclinesCommand;
 import top.cnpclines.network.NetworkHandler;
 
-@Mod(modid = CNPCLines.MOD_ID, name = "CNPC Lines", version = "1.2.0",
+@Mod(modid = CNPCLines.MOD_ID, name = "CNPC Lines", version = "1.3.0",
     dependencies = "required-after:customnpcs;required-after:cnpcplus@[4.0.6,)",
     guiFactory = "top.cnpclines.client.CnpclinesGuiFactory")
 public class CNPCLines {

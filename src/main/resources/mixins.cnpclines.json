@@ -11,7 +11,10 @@
     "client.GuiNpcDisplayMixin",
     "client.PacketHandlerClientMixin",
     "client.GuiManageFactionsMixin",
-    "client.FactionTextAreaAccess"
+    "client.FactionTextAreaAccess",
+    "client.GuiGlobalStoryMixin",
+    "client.StoryNativeWheelMixin",
+    "client.StoryTextWheelMixin"
   ],
   "server": []
 }

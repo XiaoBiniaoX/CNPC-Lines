@@ -9,6 +9,7 @@ import top.cnpclines.faction.FactionPackets;
 
 public final class NetworkHandler {
     public static Consumer<OpenCustomBarOverlayPacket> overlay = packet -> {};
+    public static Consumer<top.cnpclines.story.StoryPackets.Result> storyResult = packet -> {};
     public static Consumer<NBTTagCompound> factionSnapshot = data -> {};
     public static final SimpleNetworkWrapper INSTANCE =
         NetworkRegistry.INSTANCE.newSimpleChannel("cnpclines:main");
@@ -24,6 +25,7 @@ public final class NetworkHandler {
             net.minecraftforge.fml.relauncher.Side.CLIENT
         );
         FactionPackets.register();
+        top.cnpclines.story.StoryPackets.register();
     }
 
     public static void sendToPlayer(EntityPlayerMP player, OpenCustomBarOverlayPacket packet) {

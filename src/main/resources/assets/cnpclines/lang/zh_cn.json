@@ -117,6 +117,7 @@
   "cnpclines.faction.size.Friendly": "友好关系文本",
   "cnpclines.faction.size.Neutral": "中立关系文本",
   "cnpclines.faction.size.Hostile": "敌对关系文本",
+  "cnpclines.faction.relation_preview": "切换编辑和预览；实际关系随好感度变化",
   "cnpclines.faction.size.Description": "介绍",
   "cnpclines.faction.size.Points": "声望值",
   "cnpclines.story.open": "剧情编辑",

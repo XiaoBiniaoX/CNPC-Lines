@@ -1,0 +1,8 @@
+{
+  "cnpclines.puppet.beta_notice.title": "测试版本提示",
+  "cnpclines.puppet.beta_notice.message": "此功能目前尚为测试版本，请不要使用此功能制作复杂动画，最好只制作简单动画或者摆饰",
+  "cnpclines.puppet.beta_notice.confirm": "我知道了",
+  "cnpclines.puppet.local_only": "仅本地编辑 · 尚未保存到NPC",
+  "cnpclines.puppet.server_unavailable": "本阶段不包含服务器保存、启用或世界测试",
+  "cnpclines.puppet.preview_model_only": "仅查看模型；骨骼预览需使用原生 Standard / Alex"
+}

@@ -26,6 +26,7 @@ final class FactionTextPanel {
     private final Font font;
     private final String key;
     private final Consumer<StyledText> textCommit;
+    private final Consumer<String> relationSelect;
     private final IntConsumer sizeCommit, colorCommit;
     private final Runnable close;
     private final List<Button> buttons = new ArrayList<>();
@@ -37,7 +38,7 @@ final class FactionTextPanel {
     private String hint = "";
 
     FactionTextPanel(Font font, String key, StyledText text, int size, Consumer<StyledText> textCommit,
-                     IntConsumer sizeCommit, IntConsumer colorCommit, Runnable close) {
+                     IntConsumer sizeCommit, IntConsumer colorCommit, Consumer<String> relationSelect, Runnable close) {
         this.font = font;
         this.key = key;
         this.draft = text.legacy();
@@ -45,17 +46,33 @@ final class FactionTextPanel {
         this.textCommit = textCommit;
         this.sizeCommit = sizeCommit;
         this.colorCommit = colorCommit;
+        this.relationSelect = relationSelect;
         this.close = close;
     }
 
     static int widthFor(int screenWidth) { return Math.max(160, Math.min(220, screenWidth * 2 / 5)); }
+    String relationKey() { return relationSelect == null ? null : key; }
 
     void init(int width, int height) {
         this.width = width;
         this.height = height;
         buttons.clear();
         buttons.add(Button.builder(CommonComponents.GUI_DONE, b -> close.run()).bounds(width - 48, 4, 44, 20).build());
-        sizeBox = new EditBox(font, width - 102, 30, 46, 18, Component.translatable("cnpclines.faction.font_size"));
+        int offset = relationSelect == null ? 0 : 24;
+        if (relationSelect != null) {
+            String[] keys = {"Friendly", "Neutral", "Hostile"};
+            String[] labels = {"faction.friendly", "faction.neutral", "faction.unfriendly"};
+            int bw = (width - 12) / 3;
+            for (int i = 0; i < keys.length; i++) {
+                String target = keys[i];
+                Button tab = Button.builder(Component.translatable(labels[i]), b -> relationSelect.accept(target))
+                    .bounds(6 + i * bw, 29, bw - 2, 20).build();
+                tab.active = !key.equals(target);
+                tab.setTooltip(Tooltip.create(Component.translatable("cnpclines.faction.relation_preview")));
+                buttons.add(tab);
+            }
+        }
+        sizeBox = new EditBox(font, width - 102, 30 + offset, 46, 18, Component.translatable("cnpclines.faction.font_size"));
         sizeBox.setMaxLength(2);
         sizeBox.setFilter(value -> value.matches("[0-9]*"));
         sizeBox.setValue(Integer.toString(fontSize));
@@ -69,14 +86,14 @@ final class FactionTextPanel {
             }
         });
         buttons.add(Button.builder(Component.literal("−"), b -> sizeBox.setValue(Integer.toString(Math.max(6, fontSize - 1))))
-            .bounds(width - 52, 29, 22, 20).build());
+            .bounds(width - 52, 29 + offset, 22, 20).build());
         buttons.add(Button.builder(Component.literal("+"), b -> sizeBox.setValue(Integer.toString(Math.min(24, fontSize + 1))))
-            .bounds(width - 28, 29, 22, 20).build());
-        int contentH = Math.max(30, Math.min(96, height - 184));
+            .bounds(width - 28, 29 + offset, 22, 20).build());
+        int contentH = Math.max(30, Math.min(96, height - 184 - offset));
         if (colorCommit == null) {
-            area = new StyledTextArea(67, 6, 68, width - 12, contentH, draft, () -> draft);
+            area = new StyledTextArea(67, 6, 68 + offset, width - 12, contentH, draft, () -> draft);
             area.setListener(value -> { draft = draft.edit(value); textCommit.accept(draft); });
-            int fmtY = 72 + contentH, bw = (width - 12) / 5;
+            int fmtY = 72 + offset + contentH, bw = (width - 12) / 5;
             String[] labels = {"fmtBold", "fmtUnderline", "fmtItalic", "clearColor", "fmtReset"};
             for (int i = 0; i < labels.length; i++) {
                 int format = i;
@@ -127,9 +144,10 @@ final class FactionTextPanel {
         g.fill(0, 0, width, height, 0xEB101018);
         g.fill(width - 1, 0, width, height, 0xFF505068);
         g.drawString(font, font.plainSubstrByWidth(I18n.get("cnpclines.faction.size." + key), width - 60), 6, 10, 0xFFD700, false);
-        g.drawString(font, Component.translatable("cnpclines.faction.font_size"), 6, 35, 0xCCCCCC, false);
+        int offset = relationSelect == null ? 0 : 24;
+        g.drawString(font, Component.translatable("cnpclines.faction.font_size"), 6, 35 + offset, 0xCCCCCC, false);
         var contentLabel = font.split(Component.translatable(colorCommit == null ? "cnpclines.faction.content" : "cnpclines.faction.reputation_readonly"), width - 12);
-        for (int i = 0; i < Math.min(3, contentLabel.size()); i++) g.drawString(font, contentLabel.get(i), 6, 54 + i * 11, 0xCCCCCC, false);
+        for (int i = 0; i < Math.min(3, contentLabel.size()); i++) g.drawString(font, contentLabel.get(i), 6, 54 + offset + i * 11, 0xCCCCCC, false);
         if (area != null) area.render(g, mx, my);
         g.drawString(font, Component.translatable(colorCommit == null ? "cnpclines.faction.selection_color" : "cnpcplus.transporter.editor.color"),
             6, paletteY - 12, 0x88CCFF, false);

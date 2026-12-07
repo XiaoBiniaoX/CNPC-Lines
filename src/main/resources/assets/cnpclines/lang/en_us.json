@@ -117,6 +117,7 @@
   "cnpclines.faction.size.Friendly": "Friendly text",
   "cnpclines.faction.size.Neutral": "Neutral text",
   "cnpclines.faction.size.Hostile": "Hostile text",
+  "cnpclines.faction.relation_preview": "Switch text editing and preview; actual relations follow reputation",
   "cnpclines.faction.size.Description": "Introduction",
   "cnpclines.faction.size.Points": "Reputation",
   "cnpclines.story.open": "Story editor",

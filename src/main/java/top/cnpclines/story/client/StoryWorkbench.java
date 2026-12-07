@@ -103,7 +103,7 @@ public final class StoryWorkbench extends GuiNPCInterface {
     private int ticks;
 
     public StoryWorkbench(Screen returnTo,EntityNPCInterface npc) {
-        super(npc); this.returnTo=returnTo; receiving=this;
+        super(npc); this.returnTo=returnTo;
         drawDefaultBackground=false;
         closeOnEsc=false;
         changed();
@@ -115,6 +115,7 @@ public final class StoryWorkbench extends GuiNPCInterface {
         return tr(key.quest()?"cnpclines.story.kind_quest":"cnpclines.story.kind_dialog")+" "+(key.id()<0?tr("cnpclines.story.draft"):"#"+key.id())+" · "+(r==null?tr("cnpclines.story.missing_short"):r.title());
     }
     @Override public void init() {
+        receiving=this;
         GuiTextFieldNop.unfocus();setFocused(null);nativeFocused=false;clearWidgets();
         scale=Math.min((float)Math.max(1,width-16)/W,(float)Math.max(1,height-16)/H);
         left=(width-W*scale)/2;top=(height-H*scale)/2;
@@ -161,9 +162,7 @@ public final class StoryWorkbench extends GuiNPCInterface {
         if(active!=null) {
             editor=editors.computeIfAbsent(active,k->{StoryDraft d=tabs.get(k);return d.isQuest()?new NativeStoryEditors.QuestEditor(d,this):new NativeStoryEditors.DialogEditor(d,this);});
             if(editor instanceof GuiNPCInterface gui)gui.npc=npc;
-            // Fit the original panel with one uniform scale, leaving four units on each side.
-            nativeViewport=new StoryClip.Viewport(EX,EY,Math.min((EW-8f)/editor.imageWidth,(EH-8f)/editor.imageHeight));
-            editor.init(minecraft,(int)(EW/nativeViewport.scale()),(int)(EH/nativeViewport.scale()));editor.wrapper.parent=this;
+            layoutNativeEditor(true);
         } else editor=null;
         changed();refreshProperties();
         if(view>0&&view<4&&positions.isEmpty())layout();
@@ -381,7 +380,7 @@ public final class StoryWorkbench extends GuiNPCInterface {
         changed();init();
     }
     private void confirm(String key,Runnable yes) {
-        minecraft.setScreen(new ConfirmScreen(answer->{if(answer)yes.run();minecraft.setScreen(this);},
+        minecraft.setScreen(new ConfirmScreen(answer->{minecraft.setScreen(this);if(answer)yes.run();},
             Component.translatable(key),Component.translatable("cnpclines.story.keep_other_tabs")));
     }
     private void revert() {
@@ -880,7 +879,23 @@ public final class StoryWorkbench extends GuiNPCInterface {
         if(prompt!=null||choices!=null)renderPrompt(g,x,y,partial);
         g.pose().popPose();
     }
+    private void layoutNativeEditor(boolean force) {
+        int panelWidth=editor.imageWidth,panelHeight=editor.imageHeight;
+        // Child panels can be larger than GuiQuestEdit. Give their own layout enough room
+        // (including CNPCPlus' 12-unit inset), then scale the complete stack only once.
+        for(Screen child=editor.wrapper.subgui;child instanceof GuiBasic panel;child=panel.wrapper.subgui) {
+            panelWidth=Math.max(panelWidth,panel.imageWidth+12);
+            panelHeight=Math.max(panelHeight,panel.imageHeight+12);
+        }
+        nativeViewport=new StoryClip.Viewport(EX,EY,Math.min((EW-8f)/panelWidth,(EH-8f)/panelHeight));
+        int nativeWidth=(int)(EW/nativeViewport.scale()),nativeHeight=(int)(EH/nativeViewport.scale());
+        if(force||editor.width!=nativeWidth||editor.height!=nativeHeight) {
+            GuiTextFieldNop.unfocus();
+            editor.init(minecraft,nativeWidth,nativeHeight);editor.wrapper.parent=this;
+        }
+    }
     private void renderNativeEditor(GuiGraphics g,int x,int y,float partial) {
+        layoutNativeEditor(false);
         clip(g,EX,EY,EX+EW,EY+EH);
         g.pose().pushPose();g.pose().translate(nativeViewport.x(),nativeViewport.y(),0);
         g.pose().scale(nativeViewport.scale(),nativeViewport.scale(),1);

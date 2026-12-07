@@ -15,5 +15,6 @@ public final class CNPCLinesClient {
         NetworkHandler.overlay = ClientMessageOverlay::show;
         NetworkHandler.factionSnapshot = FactionClient::receive;
         NetworkHandler.storyResult = top.cnpclines.story.client.StoryWorkbench::receive;
+        NetworkHandler.puppetSnapshot = top.cnpclines.puppet.client.PuppetClient::receive;
     }
 }

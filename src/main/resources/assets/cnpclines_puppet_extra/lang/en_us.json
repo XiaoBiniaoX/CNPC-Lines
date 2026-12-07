@@ -1,0 +1,8 @@
+{
+  "cnpclines.puppet.beta_notice.title": "Beta feature notice",
+  "cnpclines.puppet.beta_notice.message": "This feature is currently in beta. Please do not use it to create complex animations. It is best suited to simple animations or decorative poses.",
+  "cnpclines.puppet.beta_notice.confirm": "I understand",
+  "cnpclines.puppet.local_only": "Local editing only · not saved to NPC",
+  "cnpclines.puppet.server_unavailable": "Server save, activation and world testing are not included in this stage",
+  "cnpclines.puppet.preview_model_only": "View only; bone preview requires native Standard / Alex"
+}

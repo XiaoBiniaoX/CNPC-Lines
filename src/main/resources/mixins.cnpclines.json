@@ -4,7 +4,10 @@
   "package": "top.cnpclines.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "FactionVisualMixin"
+    "FactionVisualMixin",
+    "PuppetDataMixin",
+    "PuppetBehaviorMixin",
+    "PuppetMeleeMixin"
   ],
   "client": [
     "client.PacketChatBubbleMixin",
@@ -13,7 +16,13 @@
     "client.GuiManageFactionsMixin",
     "client.GuiGlobalStoryMixin",
     "client.StoryScissorMixin",
-    "client.StoryRegistryMixin"
+    "client.StoryRegistryMixin",
+    "client.GuiPuppetMixin",
+    "client.PuppetModelPartMixin",
+    "client.PuppetArmorMixin",
+    "client.PuppetHeldItemMixin",
+    "client.PuppetHeadwearMixin",
+    "client.PuppetExtraPartsMixin"
   ],
   "server": []
 }

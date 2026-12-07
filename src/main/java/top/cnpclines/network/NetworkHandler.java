@@ -13,6 +13,7 @@ public final class NetworkHandler {
     public static Consumer<OpenCustomBarOverlayPacket> overlay = packet -> {};
     public static Consumer<CompoundTag> factionSnapshot = data -> {};
     public static Consumer<top.cnpclines.story.StoryPackets.Result> storyResult = packet -> {};
+    public static Consumer<top.cnpclines.puppet.PuppetPackets.Snapshot> puppetSnapshot = packet -> {};
     private NetworkHandler() {
     }
 
@@ -25,6 +26,7 @@ public final class NetworkHandler {
         );
         FactionPackets.register(registrar);
         top.cnpclines.story.StoryPackets.register(registrar);
+        top.cnpclines.puppet.PuppetPackets.register(registrar);
     }
 
     public static void sendToPlayer(ServerPlayer player, OpenCustomBarOverlayPacket packet) {

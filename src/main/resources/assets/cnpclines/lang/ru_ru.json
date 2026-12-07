@@ -117,6 +117,7 @@
   "cnpclines.faction.size.Friendly": "Дружеское отношение",
   "cnpclines.faction.size.Neutral": "Нейтральное отношение",
   "cnpclines.faction.size.Hostile": "Враждебное отношение",
+  "cnpclines.faction.relation_preview": "Выбор текста для правки и просмотра; реальные отношения зависят от репутации",
   "cnpclines.faction.size.Description": "Описание",
   "cnpclines.faction.size.Points": "Репутация",
   "cnpclines.story.open": "Редактор",

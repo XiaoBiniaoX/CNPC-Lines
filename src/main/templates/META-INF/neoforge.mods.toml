@@ -102,10 +102,10 @@ config="mixins.${mod_id}.json"
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
 
-# Styled text editor prerequisite, on both physical sides.
+# Styled text and public addon NBT separation API prerequisite, on both sides.
 [[dependencies.${mod_id}]]
     modId="cnpcplus"
     type="required"
-    versionRange="[4.0.6,)"
+    versionRange="[4.2.0,)"
     ordering="AFTER"
     side="BOTH"

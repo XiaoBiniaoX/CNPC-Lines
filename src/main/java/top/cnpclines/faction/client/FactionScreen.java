@@ -50,6 +50,7 @@ public final class FactionScreen extends Screen {
     private Button saveButton;
     private float uiScale = 1;
     private FactionTextPanel textPanel;
+    private int textFactionId = -1;
 
     public FactionScreen(GuiNPCManageFactions parent, Faction selectedFaction) {
         super(Component.translatable("menu.factions"));
@@ -134,13 +135,24 @@ public final class FactionScreen extends Screen {
     private CompoundTag visual(Faction faction) { return drafts.get(faction.id); }
     private int currentPoints(Faction f) { return points.getOrDefault(f.id, f.defaultPoints); }
     private int relation(Faction f) { return FactionStanding.relation(currentPoints(f), f.neutralPoints, f.friendlyPoints); }
-    private String relationKey(Faction f) { return relation(f) < 0 ? "Hostile" : relation(f) == 0 ? "Neutral" : "Friendly"; }
-    private int relationColor(Faction f) { return relation(f) < 0 ? 0xFF5555 : relation(f) == 0 ? 0xFFFF55 : 0x55FF55; }
+    private String relationKey(Faction f) {
+        if (textPanel != null && textFactionId == f.id && textPanel.relationKey() != null) return textPanel.relationKey();
+        return relation(f) < 0 ? "Hostile" : relation(f) == 0 ? "Neutral" : "Friendly";
+    }
+    private int relationColor(Faction f) {
+        return switch (relationKey(f)) { case "Hostile" -> 0xFF5555; case "Neutral" -> 0xFFFF55; default -> 0x55FF55; };
+    }
     private StyledText text(Faction f, String key, String fallback) {
         CompoundTag v = visual(f);
         return new StyledText(v.contains(key) ? v.getString(key) : fallback, v.getString(key + "Spans")).legacy();
     }
-    private StyledText name(Faction f) { return new StyledText(f.name, visual(f).getString("NameSpans")).legacy(); }
+    private StyledText name(Faction f, String key) {
+        CompoundTag v = visual(f);
+        // Older versions stored a separate title. Keep its styles, but use the native name everywhere.
+        String previous = key.equals("Title") && v.contains("Title") ? v.getString("Title") : f.name;
+        return new StyledText(previous, v.getString(key + "Spans")).legacy()
+            .edit(new StyledText(f.name, "").legacy().text());
+    }
     private String relationFallback(String key) {
         return switch (key) {
             case "Friendly" -> I18n.get("faction.friendly");
@@ -224,7 +236,7 @@ public final class FactionScreen extends Screen {
     }
 
     private StyledText editableText(Faction f, String key, String fallback) {
-        StyledText value = text(f, key, fallback);
+        StyledText value = key.equals("Title") ? name(f, key) : text(f, key, fallback);
         return edit() && value.text().isEmpty()
             ? new StyledText(I18n.get(key.equals("Title") ? "cnpclines.faction.empty_title" : "cnpclines.faction.empty_text"), "") : value;
     }
@@ -249,7 +261,7 @@ public final class FactionScreen extends Screen {
             if (top < y + 10 || yy > y + contentH()) continue;
             if (f.id == selected) drawText(g, new StyledText(">", ""), x + 14, yy, 8, rowHeight(f), 0xEEEEEE, 0, 10);
             int nameX = x + 23;
-            drawText(g, name(f), nameX, yy, x + leftW + 2 - nameX, rowHeight(f) - 1, 0xC6C6C6, 0, size(f, "Name"));
+            drawText(g, name(f, "Name"), nameX, yy, x + leftW + 2 - nameX, rowHeight(f) - 1, 0xC6C6C6, 0, size(f, "Name"));
         }
         g.disableScissor();
         int track = contentH() - 8, max = maxScroll();
@@ -366,7 +378,7 @@ public final class FactionScreen extends Screen {
         Faction f = current();
         if (editable() && f != null && mx >= rightX() && mx < x + w - 8) {
             if (my >= y + 12 && my < y + 16 + flagH() && mx < headerTextX()) chooseFlag(f);
-            else if (my >= titleY() - 2 && my < relationY(f)) editText(f, "Title", f.name);
+            else if (my >= titleY() - 2 && my < relationY(f)) editName(f, "Title");
             else if (my >= relationY(f) && my < pointsY(f)) editText(f, relationKey(f), relationFallback(relationKey(f)));
             else if ((my >= pointsY(f) && my < pointsY(f) + lineHeight(f, "Points") + 2)
                     || (my >= barY() - 4 && my < barY() + 10)) editBar(f);
@@ -412,7 +424,7 @@ public final class FactionScreen extends Screen {
         scrolling = false;
         dragId = -1;
         moving = false;
-        if (editName && current() != null) editName(current());
+        if (editName && current() != null) editName(current(), "Name");
         return handled || super.mouseReleased(mx, my, button);
     }
     @Override public boolean mouseScrolled(double mx, double my, double scrollX, double delta) {
@@ -461,18 +473,26 @@ public final class FactionScreen extends Screen {
             visual(f).putString(key + "Spans", value.spans());
         });
     }
-    private void editName(Faction f) {
-        openText(f, "Name", name(f), value -> {
+    private void editName(Faction f, String key) {
+        openText(f, key, name(f, key), value -> {
+            String other = key.equals("Name") ? "Title" : "Name";
+            visual(f).putString(other + "Spans", name(f, other).edit(value.text()).spans());
             f.name = value.text();
-            visual(f).putString("NameSpans", value.spans());
+            visual(f).putString(key + "Spans", value.spans());
+            visual(f).remove("Title");
         });
     }
     private void openText(Faction f, String key, StyledText value, Consumer<StyledText> commit) {
         dragId = -1;
         setFocused(null);
+        textFactionId = f.id;
         textPanel = new FactionTextPanel(font, key, value, size(f, key), commit,
             next -> { visual(f).putInt(key + "Size", next); clampScroll(); descriptionScroll = 0; },
-            key.equals("Points") ? rgb -> visual(f).putInt("BarColor", rgb) : null, this::closeTextPanel);
+            key.equals("Points") ? rgb -> visual(f).putInt("BarColor", rgb) : null,
+            switch (key) {
+                case "Friendly", "Neutral", "Hostile" -> next -> editText(f, next, relationFallback(next));
+                default -> null;
+            }, this::closeTextPanel);
         rebuildWidgets();
     }
     private void editBar(Faction f) {

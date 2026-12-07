@@ -25,6 +25,7 @@ public class CNPCLines {
     public static final String MOD_ID = "cnpclines";
 
     public CNPCLines(IEventBus modEventBus, ModContainer container) {
+        top.cnpclines.puppet.PuppetStorage.init();
         silenceInvalidPackPathLogs();
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         modEventBus.addListener(ClientConfig::onConfigChanged);

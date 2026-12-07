@@ -1,0 +1,8 @@
+{
+  "cnpclines.puppet.beta_notice.title": "Предупреждение о тестовой версии",
+  "cnpclines.puppet.beta_notice.message": "Эта функция пока находится в стадии тестирования. Пожалуйста, не используйте её для создания сложных анимаций. Лучше ограничиться простыми анимациями или декоративными позами.",
+  "cnpclines.puppet.beta_notice.confirm": "Понятно",
+  "cnpclines.puppet.local_only": "Только локальное редактирование · не сохранено в NPC",
+  "cnpclines.puppet.server_unavailable": "Сохранение на сервере, активация и проверка в мире пока недоступны",
+  "cnpclines.puppet.preview_model_only": "Только просмотр; для костей нужна модель Standard / Alex"
+}

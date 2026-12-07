@@ -22,6 +22,7 @@ public class CNPCLines {
     public static final String MOD_ID = "cnpclines";
 
     public CNPCLines() {
+        top.cnpclines.puppet.PuppetStorage.init();
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         MinecraftForge.EVENT_BUS.register(this);
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientConfig::onConfigChanged);

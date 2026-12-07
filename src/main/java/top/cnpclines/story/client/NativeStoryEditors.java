@@ -59,7 +59,7 @@ final class NativeStoryEditors {
         @Override public void onClose() { close(); }
         @Override public void buttonEvent(GuiButtonNop button) {
             GuiTextFieldNop.unfocus();
-            if (button.id == 6) draft.rememberType();
+            if (button.id == 6 || button.id == 106) draft.rememberType();
             if(button.id==12)owner.forgetReference(new top.cnpclines.story.StoryReference(top.cnpclines.story.StoryGraph.Relation.NEXT,-1,true));
             // Native item and reward editors use the active server inventory container.
             if (button.id == 5 || button.id == 7) owner.prepareContainer();
@@ -67,12 +67,16 @@ final class NativeStoryEditors {
             if (button.id == 6) draft.restoreType();
             owner.changed();owner.refreshProperties();
         }
+        @Override public void setSubGui(Screen screen) {
+            if(screen instanceof noppes.npcs.client.gui.util.GuiNPCInterface gui)gui.npc=owner.npc;
+            super.setSubGui(screen);owner.nativePanelChanged();
+        }
         @Override public void selected(int id,String name) {
             owner.forgetReference(new top.cnpclines.story.StoryReference(top.cnpclines.story.StoryGraph.Relation.NEXT,-1,true));
             super.selected(id,name);owner.changed();owner.refreshProperties();
         }
         @Override public void subGuiClosed(Screen subgui) {
-            super.subGuiClosed(subgui); owner.changed();owner.refreshProperties();
+            super.subGuiClosed(subgui);draft.restoreType();owner.nativePanelChanged();owner.changed();owner.refreshProperties();
         }
     }
     static void action(GuiBasic gui,int id){gui.buttonEvent(gui.getButton(id));}

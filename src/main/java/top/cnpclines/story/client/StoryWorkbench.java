@@ -161,13 +161,24 @@ public final class StoryWorkbench extends GuiNPCInterface {
         if(active!=null) {
             editor=editors.computeIfAbsent(active,k->{StoryDraft d=tabs.get(k);return d.isQuest()?new NativeStoryEditors.QuestEditor(d,this):new NativeStoryEditors.DialogEditor(d,this);});
             if(editor instanceof GuiNPCInterface gui)gui.npc=npc;
-            // Fit the original panel with one uniform scale, leaving four units on each side.
-            nativeViewport=new StoryClip.Viewport(EX,EY,Math.min((EW-8f)/editor.imageWidth,(EH-8f)/editor.imageHeight));
-            editor.init(minecraft,(int)(EW/nativeViewport.scale()),(int)(EH/nativeViewport.scale()));editor.wrapper.parent=this;
+            layoutNativeEditor();
         } else editor=null;
         changed();refreshProperties();
         if(view>0&&view<4&&positions.isEmpty())layout();
     }
+
+    private void layoutNativeEditor() {
+        int panelWidth=editor.imageWidth,panelHeight=editor.imageHeight;
+        if(editor.hasSubGui()&&editor.getSubGui() instanceof GuiBasic panel) {
+            panelWidth=Math.max(panelWidth,panel.imageWidth);
+            panelHeight=Math.max(panelHeight,panel.imageHeight);
+        }
+        float scale=Math.min((EW-8f)/panelWidth,(EH-8f)/panelHeight);
+        nativeViewport=new StoryClip.Viewport(EX,EY,scale);
+        editor.init(minecraft,(int)Math.ceil(EW/scale),(int)Math.ceil(EH/scale));
+        editor.wrapper.parent=this;
+    }
+    void nativePanelChanged() { if(editor!=null)layoutNativeEditor(); }
 
     private List<Integer> tabWidths() {
         return tabs.values().stream().map(d->Math.max(108,Math.min(196,font.width(d.title())+54))).toList();
@@ -381,7 +392,7 @@ public final class StoryWorkbench extends GuiNPCInterface {
         changed();init();
     }
     private void confirm(String key,Runnable yes) {
-        minecraft.setScreen(new ConfirmScreen(answer->{if(answer)yes.run();minecraft.setScreen(this);},
+        minecraft.setScreen(new ConfirmScreen(answer->{minecraft.setScreen(this);if(answer)yes.run();},
             Component.translatable(key),Component.translatable("cnpclines.story.keep_other_tabs")));
     }
     private void revert() {

@@ -13,7 +13,7 @@ import top.cnpclines.story.client.StoryWorkbench;
 
 @Mixin(value = GuiNPCGlobalMainMenu.class, remap = false)
 public class GuiGlobalStoryMixin {
-    @Inject(method = "m_7856_()V", at = @At("TAIL"))
+    @Inject(method = {"init()V", "m_7856_()V"}, at = @At("TAIL"), require = 1)
     private void cnpclines$entry(CallbackInfo ci) {
         GuiNPCGlobalMainMenu self = (GuiNPCGlobalMainMenu)(Object)this;
         GuiButtonNop sync=self.getButton(16);

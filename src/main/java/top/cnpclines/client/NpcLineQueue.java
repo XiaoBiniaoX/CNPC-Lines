@@ -31,7 +31,7 @@ public final class NpcLineQueue {
         if (!ClientConfig.replaceNpcLines) {
             return;
         }
-        String name = npc.m_7755_().getString();
+        String name = npc.getName().getString();
         queue.addLast(new Entry(text, name, npc, System.currentTimeMillis()));
     }
 

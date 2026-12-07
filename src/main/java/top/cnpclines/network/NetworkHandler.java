@@ -23,6 +23,7 @@ public final class NetworkHandler {
             .add();
         top.cnpclines.faction.FactionPackets.register();
         top.cnpclines.story.StoryPackets.register();
+        top.cnpclines.puppet.PuppetPackets.register();
     }
 
     public static void sendToPlayer(ServerPlayer player, OpenCustomBarOverlayPacket packet) {

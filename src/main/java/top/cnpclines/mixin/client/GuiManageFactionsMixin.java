@@ -16,7 +16,7 @@ import top.cnpclines.faction.client.FactionScreen;
 public class GuiManageFactionsMixin {
     @Shadow private Faction faction;
 
-    @Inject(method = "m_7856_()V", at = @At("TAIL"))
+    @Inject(method = {"init()V", "m_7856_()V"}, at = @At("TAIL"), require = 1)
     private void cnpclines$buttons(CallbackInfo ci) {
         if (faction == null || faction.id < 0) return;
         GuiNPCManageFactions self = (GuiNPCManageFactions)(Object)this;

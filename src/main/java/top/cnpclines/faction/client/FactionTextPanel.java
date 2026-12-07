@@ -27,6 +27,7 @@ final class FactionTextPanel {
     private final String key;
     private final Consumer<StyledText> textCommit;
     private final IntConsumer sizeCommit, colorCommit;
+    private final Consumer<String> relationSelect;
     private final Runnable close;
     private final List<Button> buttons = new ArrayList<>();
     private StyledText draft;
@@ -37,7 +38,7 @@ final class FactionTextPanel {
     private String hint = "";
 
     FactionTextPanel(Font font, String key, StyledText text, int size, Consumer<StyledText> textCommit,
-                     IntConsumer sizeCommit, IntConsumer colorCommit, Runnable close) {
+                     IntConsumer sizeCommit, IntConsumer colorCommit, Consumer<String> relationSelect, Runnable close) {
         this.font = font;
         this.key = key;
         this.draft = text.legacy();
@@ -45,6 +46,7 @@ final class FactionTextPanel {
         this.textCommit = textCommit;
         this.sizeCommit = sizeCommit;
         this.colorCommit = colorCommit;
+        this.relationSelect = relationSelect;
         this.close = close;
     }
 
@@ -55,7 +57,21 @@ final class FactionTextPanel {
         this.height = height;
         buttons.clear();
         buttons.add(Button.builder(CommonComponents.GUI_DONE, b -> close.run()).bounds(width - 48, 4, 44, 20).build());
-        sizeBox = new EditBox(font, width - 102, 30, 46, 18, Component.translatable("cnpclines.faction.font_size"));
+        int offset = relationSelect == null ? 0 : 24;
+        if (relationSelect != null) {
+            String[] keys = {"Friendly", "Neutral", "Hostile"};
+            String[] labels = {"faction.friendly", "faction.neutral", "faction.unfriendly"};
+            int tabWidth = (width - 12) / 3;
+            for (int i = 0; i < keys.length; i++) {
+                String next = keys[i];
+                Button tab = Button.builder(Component.translatable(labels[i]), b -> relationSelect.accept(next))
+                    .bounds(6 + i * tabWidth, 28, tabWidth - 2, 20)
+                    .tooltip(Tooltip.create(Component.translatable("cnpclines.faction.relation_preview"))).build();
+                tab.active = !key.equals(next);
+                buttons.add(tab);
+            }
+        }
+        sizeBox = new EditBox(font, width - 102, 30 + offset, 46, 18, Component.translatable("cnpclines.faction.font_size"));
         sizeBox.setMaxLength(2);
         sizeBox.setFilter(value -> value.matches("[0-9]*"));
         sizeBox.setValue(Integer.toString(fontSize));
@@ -69,14 +85,14 @@ final class FactionTextPanel {
             }
         });
         buttons.add(Button.builder(Component.literal("−"), b -> sizeBox.setValue(Integer.toString(Math.max(6, fontSize - 1))))
-            .bounds(width - 52, 29, 22, 20).build());
+            .bounds(width - 52, 29 + offset, 22, 20).build());
         buttons.add(Button.builder(Component.literal("+"), b -> sizeBox.setValue(Integer.toString(Math.min(24, fontSize + 1))))
-            .bounds(width - 28, 29, 22, 20).build());
-        int contentH = Math.max(30, Math.min(96, height - 184));
+            .bounds(width - 28, 29 + offset, 22, 20).build());
+        int contentH = Math.max(30, Math.min(96, height - 184 - offset));
         if (colorCommit == null) {
-            area = new StyledTextArea(67, 6, 68, width - 12, contentH, draft, () -> draft);
+            area = new StyledTextArea(67, 6, 68 + offset, width - 12, contentH, draft, () -> draft);
             area.setListener(value -> { draft = draft.edit(value); textCommit.accept(draft); });
-            int fmtY = 72 + contentH, bw = (width - 12) / 5;
+            int fmtY = 72 + offset + contentH, bw = (width - 12) / 5;
             String[] labels = {"fmtBold", "fmtUnderline", "fmtItalic", "clearColor", "fmtReset"};
             for (int i = 0; i < labels.length; i++) {
                 int format = i;
@@ -127,9 +143,10 @@ final class FactionTextPanel {
         g.fill(0, 0, width, height, 0xEB101018);
         g.fill(width - 1, 0, width, height, 0xFF505068);
         g.drawString(font, font.plainSubstrByWidth(I18n.get("cnpclines.faction.size." + key), width - 60), 6, 10, 0xFFD700, false);
-        g.drawString(font, Component.translatable("cnpclines.faction.font_size"), 6, 35, 0xCCCCCC, false);
+        int offset = relationSelect == null ? 0 : 24;
+        g.drawString(font, Component.translatable("cnpclines.faction.font_size"), 6, 35 + offset, 0xCCCCCC, false);
         var contentLabel = font.split(Component.translatable(colorCommit == null ? "cnpclines.faction.content" : "cnpclines.faction.reputation_readonly"), width - 12);
-        for (int i = 0; i < Math.min(3, contentLabel.size()); i++) g.drawString(font, contentLabel.get(i), 6, 54 + i * 11, 0xCCCCCC, false);
+        for (int i = 0; i < Math.min(3, contentLabel.size()); i++) g.drawString(font, contentLabel.get(i), 6, 54 + offset + i * 11, 0xCCCCCC, false);
         if (area != null) area.render(g, mx, my);
         g.drawString(font, Component.translatable(colorCommit == null ? "cnpclines.faction.selection_color" : "cnpcplus.transporter.editor.color"),
             6, paletteY - 12, 0x88CCFF, false);
@@ -151,7 +168,7 @@ final class FactionTextPanel {
         if (area != null && mx >= area.x && mx < area.x + area.width && my >= area.y && my < area.y + area.height) {
             sizeBox.setFocused(false);
             hexBox.setFocused(false);
-            area.m_6375_(mx, my, button);
+            area.mouseClicked(mx, my, button);
             anchor = ((TextAreaSelectionAccess)(Object)area).cnpcplus$selectionStart();
             area.clicked = false; // Drag selection is forwarded below, once per input event.
             dragging = true;
@@ -186,7 +203,7 @@ final class FactionTextPanel {
 
     boolean mouseScrolled(double mx, double my, double delta) {
         if (!contains(mx)) return false;
-        if (area != null) area.m_6050_(mx, my, delta);
+        if (area != null) area.mouseScrolled(mx, my, delta);
         return true;
     }
     void blur() {
@@ -199,11 +216,11 @@ final class FactionTextPanel {
         if (key == 256) { close.run(); return true; }
         if (sizeBox.isFocused()) return sizeBox.keyPressed(key, scan, modifiers);
         if (hexBox.isFocused()) return hexBox.keyPressed(key, scan, modifiers);
-        return area != null && area.active && area.m_7933_(key, scan, modifiers);
+        return area != null && area.active && area.keyPressed(key, scan, modifiers);
     }
     boolean charTyped(char ch, int modifiers) {
         if (sizeBox.isFocused()) return sizeBox.charTyped(ch, modifiers);
         if (hexBox.isFocused()) return hexBox.charTyped(ch, modifiers);
-        return area != null && area.active && area.m_5534_(ch, modifiers);
+        return area != null && area.active && area.charTyped(ch, modifiers);
     }
 }

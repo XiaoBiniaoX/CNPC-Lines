@@ -13,7 +13,7 @@ import top.cnpclines.client.gui.GuiBetterMaterialEditor;
 @Mixin(value = GuiNpcDisplay.class, remap = false)
 public class GuiNpcDisplayMixin {
 
-    @Inject(method = "m_7856_()V", at = @At("TAIL"))
+    @Inject(method = {"init()V", "m_7856_()V"}, at = @At("TAIL"), require = 1)
     private void cnpclines$addBetterMaterialButton(CallbackInfo ci) {
         GuiNpcDisplay self = (GuiNpcDisplay) (Object) this;
         self.addButton(new BetterMaterialButton(self, 17, self.guiLeft + 365, self.guiTop + 73, 53, 43));

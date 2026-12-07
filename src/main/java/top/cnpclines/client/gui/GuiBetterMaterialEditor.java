@@ -82,6 +82,7 @@ public class GuiBetterMaterialEditor extends Screen implements ISliderListener {
     private EditBox textureBox;
     private EditBox searchBox;
     private String boxMessage = "";
+    private GeckoMaterialPreview geckoPreview;
 
     public GuiBetterMaterialEditor(GuiNpcDisplay parent) {
         super(Component.translatable("cnpclines.editor.title"));
@@ -123,6 +124,9 @@ public class GuiBetterMaterialEditor extends Screen implements ISliderListener {
         this.guiTop = (this.height - PANEL_H) / 2;
 
         ResourceIndex.ensureFresh();
+        if (!flagMode() && this.geckoPreview == null && net.minecraftforge.fml.ModList.get().isLoaded("cnpcgeckoaddon")) {
+            this.geckoPreview = GeckoMaterialPreview.create(this.npc);
+        }
 
         if (this.tree == null) {
             this.tree = new EntryTreeView(this.font);
@@ -722,16 +726,25 @@ public class GuiBetterMaterialEditor extends Screen implements ISliderListener {
         graphics.drawCenteredString(this.font, I18n.get("cnpclines.editor.npc_preview"), this.guiLeft + 365,
             this.guiTop + 22, COL_TEXT);
         drawNpc(graphics, this.guiLeft + 365, this.guiTop + 116, 1.3f, this.rotation,
-            mouseX, mouseY);
+            94, 78);
     }
 
-    private void drawNpc(GuiGraphics graphics, int x, int y, float zoom, int angle, int mouseX, int mouseY) {
+    private void drawNpc(GuiGraphics graphics, int x, int y, float zoom, int angle, int width, int height) {
+        if (this.geckoPreview != null) {
+            this.geckoPreview.render(graphics, x - width / 2, y - height, width, height, angle);
+            return;
+        }
         // CNPC copies this cache to its model NPC before the renderer resolves the skin.
         if (this.npc.textureLocation == null) {
             this.minecraft.getEntityRenderDispatcher().getRenderer(this.npc).getTextureLocation(this.npc);
         }
-        CustomGuiEntityDisplay.drawEntity(graphics, this.npc, x, y, zoom, angle, 0, 0,
-            0f, 0f, false, false);
+        graphics.enableScissor(x - width / 2, y - height, x + width / 2, y);
+        try {
+            CustomGuiEntityDisplay.drawEntity(graphics, this.npc, x, y, zoom, angle, 0, 0,
+                0f, 0f, false, false);
+        } finally {
+            graphics.disableScissor();
+        }
     }
 
     public void drawSkinThumb(GuiGraphics graphics, ResourceLocation location,
@@ -741,17 +754,40 @@ public class GuiBetterMaterialEditor extends Screen implements ISliderListener {
         }
         String previousSkin = this.display.getSkinTexture();
         byte previousType = this.display.skinType;
-        graphics.enableScissor(x, y, x + size, y + size);
         try {
             this.display.setSkinTexture(location.toString());
             this.npc.textureLocation = null;
-            drawNpc(graphics, x + size / 2, y + size, 0.40f, back ? 180 : 0, 0, 0);
+            drawNpc(graphics, x + size / 2, y + size, 0.40f, back ? 180 : 0, size, size);
         } catch (Exception ignored) {
         } finally {
-            graphics.disableScissor();
             this.display.setSkinTexture(previousSkin);
             this.display.skinType = previousType;
             this.npc.textureLocation = null;
+        }
+    }
+
+    /** Loaded only after the optional CE mod is present; no Gecko classes leak into the base screen. */
+    private static final class GeckoMaterialPreview {
+        private final EntityNPCInterface npc;
+        private final com.goodbird.cnpcgeckoaddon.client.gui.GeckoPreview preview;
+
+        private GeckoMaterialPreview(EntityNPCInterface npc) {
+            this.npc = npc;
+            this.preview = new com.goodbird.cnpcgeckoaddon.client.gui.GeckoPreview(npc);
+        }
+
+        static GeckoMaterialPreview create(EntityNPCInterface npc) {
+            return ((com.goodbird.cnpcgeckoaddon.mixin.IDataDisplay)npc.display).hasCustomModel()
+                ? new GeckoMaterialPreview(npc) : null;
+        }
+
+        void render(GuiGraphics graphics, int x, int y, int width, int height, int angle) {
+            var data = ((com.goodbird.cnpcgeckoaddon.mixin.IDataDisplay)this.npc.display).getCustomModelData();
+            // CE reserves 8 px per edge; the 24 px thumbnails need only 2 px per edge.
+            float zoom = width == height ? (width - 4f) / (width - 16f) : 1;
+            this.preview.render(graphics, x, y, width, height, data.getModel(), data.getAnimFile(),
+                com.goodbird.cnpcgeckoaddon.utils.NpcTextureUtils.getNpcTexture(this.npc),
+                ResourceLocation.tryParse(this.npc.display.getOverlayTexture()), data.getIdleAnim(), angle, zoom);
         }
     }
 

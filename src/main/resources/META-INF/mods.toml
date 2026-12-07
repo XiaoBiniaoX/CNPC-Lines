@@ -23,7 +23,7 @@ description='''Custom NPCs 消息浮层移植：
 [[dependencies.cnpclines]]
     modId="cnpcplus"
     mandatory=true
-    versionRange="[4.0.6,)"
+    versionRange="[4.1.0,)"
     ordering="AFTER"
     side="BOTH"
 
@@ -35,6 +35,20 @@ description='''Custom NPCs 消息浮层移植：
     side="BOTH"
 
 # CustomNPCs 依赖
+[[dependencies.cnpclines]]
+    modId="cnpcgeckoaddon"
+    mandatory=false
+    versionRange="[1.20.1-2.0.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.cnpclines]]
+    modId="npcpathfindinglegacy"
+    mandatory=false
+    versionRange="[2.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
 [[dependencies.cnpclines]]
     modId="customnpcs"
     mandatory=true

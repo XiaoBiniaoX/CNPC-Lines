@@ -2,6 +2,7 @@ package top.cnpclines.mixin.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.AlertScreen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import noppes.npcs.client.gui.roles.GuiNpcPuppet;
 import noppes.npcs.entity.EntityCustomNpc;
@@ -27,7 +28,7 @@ public class GuiPuppetMixin {
         minecraft.setScreen(new AlertScreen(
             ()->minecraft.setScreen(new PuppetWorkbench(self,(EntityCustomNpc)self.npc)),
             Component.translatable("cnpclines.puppet.beta_notice_title"),
-            Component.translatable("cnpclines.puppet.beta_notice")));
+            Component.translatable("cnpclines.puppet.beta_notice"),CommonComponents.GUI_OK,true));
         ci.cancel();
     }
 }

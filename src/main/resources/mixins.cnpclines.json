@@ -13,6 +13,8 @@
     "client.GuiPuppetMixin",
     "client.PuppetModelPartMixin",
     "client.PuppetArmorMixin",
+    "client.PuppetLayerMixin",
+    "client.PuppetWorkshopMixin",
     "client.PuppetHeldItemMixin",
     "client.PuppetHeadwearMixin",
     "client.PuppetPartsMixin",

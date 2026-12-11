@@ -103,6 +103,7 @@ public final class PuppetWorkbench extends Screen {
     private final List<float[][]> quads=new ArrayList<>();
     private final List<SkeletonDefinition> quadBones=new ArrayList<>();
     private final List<net.minecraft.resources.ResourceLocation> quadTextures=new ArrayList<>();
+    private final Vector4f projectedPoint=new Vector4f();
     private final java.util.Map<net.minecraft.resources.ResourceLocation,boolean[][]> alphaMasks=new java.util.HashMap<>();
     private final List<List<float[]>> rings=new ArrayList<>();
     private final List<float[]> axisHandles=new ArrayList<>();
@@ -737,9 +738,6 @@ public final class PuppetWorkbench extends Screen {
         } else g.drawString(font,tr("model"),left+8,60,AMBER,false);
         // InventoryScreen flushes the entity at Z=50. Controls must be drawn in front of its depth.
         g.pose().pushPose();g.pose().translate(0,0,300);
-        if(selected)for(int n=0;n<quads.size();n++)if(selection.contains(quadBones.get(n))) {
-            var q=quads.get(n);line(g,q[0],q[3],CYAN);line(g,q[1],q[2],CYAN);
-        }
         int hovered=selected?hitGizmo(mx,my):-1;
         if(selected&&!cameraMode) {
             for(int axis=0;axis<rings.size();axis++) {
@@ -871,10 +869,11 @@ public final class PuppetWorkbench extends Screen {
         return project(p,0,0);
     }
     public float[] project(Vector3f p,float u,float textureV) {
-        Vector4f v=new Vector4f(p,1);RenderSystem.getModelViewMatrix().transform(v);RenderSystem.getProjectionMatrix().transform(v);
+        Vector4f v=projectedPoint.set(p,1);RenderSystem.getModelViewMatrix().transform(v);RenderSystem.getProjectionMatrix().transform(v);
         return new float[]{(v.x/v.w+1)*minecraft.getWindow().getGuiScaledWidth()/uiScale/2,(1-v.y/v.w)*minecraft.getWindow().getGuiScaledHeight()/uiScale/2,v.z/v.w,u,textureV};
     }
-    public void projectQuad(SkeletonDefinition node,float[][] quad) {quads.add(quad);quadBones.add(node);quadTextures.add(PuppetClient.armorTexture!=null?PuppetClient.armorTexture:npc.textureLocation);}
+    public void projectQuad(SkeletonDefinition node,float[][] quad) {projectQuad(node,quad,PuppetClient.armorTexture!=null?PuppetClient.armorTexture:npc.textureLocation);}
+    public void projectQuad(SkeletonDefinition node,float[][] quad,net.minecraft.resources.ResourceLocation texture) {quads.add(quad);quadBones.add(node);quadTextures.add(texture);}
     public com.mojang.blaze3d.vertex.VertexConsumer projectBuffer(SkeletonDefinition node,com.mojang.blaze3d.vertex.VertexConsumer out) {
         return new net.minecraftforge.client.model.pipeline.VertexConsumerWrapper(out) {
             private final float[][] quad=new float[4][];

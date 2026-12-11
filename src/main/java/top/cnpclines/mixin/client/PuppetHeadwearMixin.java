@@ -3,6 +3,8 @@ package top.cnpclines.mixin.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
 import noppes.npcs.client.layer.LayerHeadwear;
+import noppes.npcs.client.renderer.RenderNPCInterface;
+import noppes.npcs.entity.EntityCustomNpc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,13 +24,15 @@ public abstract class PuppetHeadwearMixin {
     @Inject(method="render",at=@At("HEAD"),cancellable=true)
     private void cnpclines$visibility(PoseStack stack,net.minecraft.client.renderer.MultiBufferSource buffers,int light,
             float swing,float amount,float partial,float age,float yaw,float pitch,CallbackInfo ci) {
-        if(PuppetClient.viewport!=null&&PuppetClient.viewport.hidden(SkeletonDefinition.HAT))ci.cancel();
+        if(PuppetClient.viewport!=null&&PuppetClient.viewport.hidden(SkeletonDefinition.HAT)){ci.cancel();return;}
+        if(top.cnpclines.client.NpcSkinLayers.renderHead((noppes.npcs.client.layer.LayerInterface)(Object)this,stack,buffers,light))ci.cancel();
     }
 
     @Redirect(method="render",at=@At(value="INVOKE",target="Lnet/minecraft/client/model/geom/ModelPart;translateAndRotate(Lcom/mojang/blaze3d/vertex/PoseStack;)V",remap=true))
     private void cnpclines$head(ModelPart head,PoseStack stack) {
-        var part=PuppetClient.part(head);
-        if(part==null){head.translateAndRotate(stack);return;}
-        PuppetClient.attach(new PuppetClient.Part(part.rig(),SkeletonDefinition.HAT,part.slim(),false,head),stack);
+        if(!(RenderNPCInterface.currentNpc instanceof EntityCustomNpc npc)||!top.cnpclines.puppet.PuppetPackets.supported(npc)) {head.translateAndRotate(stack);return;}
+        var rig=PuppetClient.rig(npc);
+        if(rig==null){head.translateAndRotate(stack);return;}
+        PuppetClient.attach(new PuppetClient.Part(rig,SkeletonDefinition.HAT,npc.getType()==noppes.npcs.CustomEntities.entityNpcAlex,false,head),stack);
     }
 }

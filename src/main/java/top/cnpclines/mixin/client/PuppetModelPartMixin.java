@@ -21,6 +21,7 @@ public abstract class PuppetModelPartMixin {
     @Inject(method="render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V",at=@At("HEAD"),cancellable=true)
     private void cnpclines$render(PoseStack stack,VertexConsumer out,int light,int overlay,float r,float g,float b,float a,CallbackInfo ci) {
         ModelPart p=(ModelPart)(Object)this;
+        if(top.cnpclines.client.NpcSkinLayers.render(p,stack,out,light,overlay,r,g,b,a)){ci.cancel();return;}
         var part=PuppetClient.part(p);
         if(part==null)return;
         ci.cancel();

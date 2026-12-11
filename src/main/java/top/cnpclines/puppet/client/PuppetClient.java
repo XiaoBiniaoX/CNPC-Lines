@@ -31,6 +31,8 @@ public final class PuppetClient {
     public static HumanoidModel<?> armorModel;
     public static EquipmentSlot armorSlot;
     public static net.minecraft.resources.ResourceLocation armorTexture;
+    public record Workshop(SkeletonPose rig,HumanoidModel<?> model,boolean slim) {}
+    public static Workshop workshop;
     private record Evaluation(PuppetState state,PuppetAnimation.Clip clip,double time,double base,double partial,long tick,boolean stopped,SkeletonPose rig) {}
     private static final Map<EntityCustomNpc,Evaluation> EVALUATED=new WeakHashMap<>();
 
@@ -39,6 +41,20 @@ public final class PuppetClient {
         public PuppetAnimation.Pose pose() {return rig.get(bone);}
         public SkeletonDefinition node(){return attachment==null?bone:attachment;}
     }
+    public record ModelPose(float x,float y,float z,float xRot,float yRot,float zRot,float xScale,float yScale,float zScale) {
+        public static ModelPose capture(ModelPart part) {return new ModelPose(part.x,part.y,part.z,part.xRot,part.yRot,part.zRot,part.xScale,part.yScale,part.zScale);}
+        public void restore(ModelPart part) {
+            part.x=x;part.y=y;part.z=z;part.xRot=xRot;part.yRot=yRot;part.zRot=zRot;
+            part.xScale=xScale;part.yScale=yScale;part.zScale=zScale;
+        }
+    }
+    /** Publish local bone fields to layers that read ModelPart directly instead of its render transform. */
+    public static void publish(Part part) {
+        ModelPart model=part.model();var bone=part.bone();var pose=part.pose();
+        model.x=bone.x+pose.px()+pose.ox();model.y=bone.y(part.slim())+pose.py()+pose.oy();model.z=bone.z+pose.pz()+pose.oz();
+        model.xRot=SkeletonPose.rad(pose.x());model.yRot=SkeletonPose.rad(pose.y());model.zRot=SkeletonPose.rad(pose.z());
+        model.xScale*=pose.sx();model.yScale*=pose.sy();model.zScale*=pose.sz();
+    }
     /** Shared by skin and attached layers; keep CNPC's native height/scale hooks in translateAndRotate. */
     public static void transform(Part part,PoseStack stack) {
         ModelPart p=part.model();var rig=part.rig();
@@ -46,15 +62,12 @@ public final class PuppetClient {
         var pose=rig.get(bone);var parent=rig.parent(bone);
         stack.mulPoseMatrix(new Matrix4f().scaling(1/16f).mul(parent).scale(16));
         stack.last().normal().mul(new Matrix3f(parent).invert().transpose());
-        float[] before={p.x,p.y,p.z,p.xRot,p.yRot,p.zRot,p.xScale,p.yScale,p.zScale};
+        ModelPose before=ModelPose.capture(p);
         try {
-            p.x=bone.x+pose.px()+pose.ox();p.y=bone.y(part.slim())+pose.py()+pose.oy();p.z=bone.z+pose.pz()+pose.oz();
-            p.xRot=SkeletonPose.rad(pose.x());p.yRot=SkeletonPose.rad(pose.y());p.zRot=SkeletonPose.rad(pose.z());
-            p.xScale*=pose.sx();p.yScale*=pose.sy();p.zScale*=pose.sz();
+            publish(new Part(rig,bone,part.slim(),part.sleeve(),p,part.attachment()));
             p.translateAndRotate(stack);
         } finally {
-            p.x=before[0];p.y=before[1];p.z=before[2];p.xRot=before[3];p.yRot=before[4];p.zRot=before[5];
-            p.xScale=before[6];p.yScale=before[7];p.zScale=before[8];
+            before.restore(p);
         }
         var attachment=part.bone()==SkeletonDefinition.HAT?SkeletonDefinition.HAT:part.attachment();
         if(attachment!=null) {

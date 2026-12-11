@@ -12,21 +12,24 @@ import top.cnpclines.puppet.MeshDeformer;
 
 /** Cache each actual native Cube's local bind vertices, preserving UV, mirrors and skin inflation. */
 public final class PuppetMesh {
-    private record Vertex(float x,float y,float z,float u,float v) {}
-    private record Quad(Vertex a,Vertex b,Vertex c,Vertex d) {}
+    record Vertex(float x,float y,float z,float u,float v) {}
+    record Quad(Vertex a,Vertex b,Vertex c,Vertex d) {}
     private static final Map<ModelPart,List<Quad>> MESHES=new WeakHashMap<>();
 
     private static List<Quad> build(PuppetClient.Part part) {
+        return capture(out->part.model().visit(new PoseStack(),(matrix,path,index,cube)->{
+            if(path.isEmpty())cube.compile(new PoseStack().last(),out,0,0,-1);
+        }),part.bone().bendable);
+    }
+    /** Capture native cubes or an optional skin-layer mesh in the same local pixel space. */
+    static List<Quad> capture(java.util.function.Consumer<VertexConsumer> render,boolean bendable) {
         Capture capture=new Capture();
-        // visit supplies Cube references without reflection/AT. Compile against identity to retain LOCAL pixels.
-        part.model().visit(new PoseStack(),(matrix,path,index,cube)->{
-            if(path.isEmpty())cube.compile(new PoseStack().last(),capture,0,0,-1);
-        });
+        render.accept(capture);
         List<Quad> mesh=new ArrayList<>();
         for(int i=0;i<capture.vertices.size();i+=4) {
             Vertex a=capture.vertices.get(i),b=capture.vertices.get(i+1),c=capture.vertices.get(i+2),d=capture.vertices.get(i+3);
-            if(part.bone().bendable&&Math.abs(a.y-b.y)>Math.abs(a.y-d.y)) {Vertex old=a;a=b;b=c;c=d;d=old;}
-            int strips=part.bone().bendable&&Math.abs(a.y-d.y)>.001f?24:1;
+            if(bendable&&Math.abs(a.y-b.y)>Math.abs(a.y-d.y)) {Vertex old=a;a=b;b=c;c=d;d=old;}
+            int strips=bendable?Math.max(1,(int)Math.ceil(Math.abs(a.y-d.y)*2)):1;
             for(int n=0;n<strips;n++) {
                 float from=(float)n/strips,to=(float)(n+1)/strips;
                 mesh.add(new Quad(lerp(a,d,from),lerp(b,c,from),lerp(b,c,to),lerp(a,d,to)));
@@ -39,6 +42,9 @@ public final class PuppetMesh {
     }
     public static void render(PuppetClient.Part part,PoseStack.Pose matrix,VertexConsumer buffer,int light,int overlay,int color) {
         List<Quad> mesh=MESHES.computeIfAbsent(part.model(),ignored->build(part));
+        render(mesh,part,matrix,buffer,light,overlay,color);
+    }
+    static void render(List<Quad> mesh,PuppetClient.Part part,PoseStack.Pose matrix,VertexConsumer buffer,int light,int overlay,int color) {
         Vector3f a=new Vector3f(),c=new Vector3f(),d=new Vector3f(),e=new Vector3f(),normal=new Vector3f(),edge=new Vector3f();
         for(Quad q:mesh) {
             deform(q.a,part,a);deform(q.b,part,c);deform(q.c,part,d);deform(q.d,part,e);

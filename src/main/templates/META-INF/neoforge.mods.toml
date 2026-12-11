@@ -53,6 +53,12 @@ Custom NPCs 消息浮层移植：/binnpclines open CustomMessageOverlay 指令�
 [[mixins]]
 config="mixins.${mod_id}.json"
 
+[[mixins]]
+config="mixins.${mod_id}_armourers.json"
+
+[[mixins]]
+config="mixins.${mod_id}_skinlayers.json"
+
 # The [[accessTransformers]] block allows you to declare where your AT file is.
 # If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
 #[[accessTransformers]]
@@ -109,3 +115,19 @@ config="mixins.${mod_id}.json"
     versionRange="[4.2.0,)"
     ordering="AFTER"
     side="BOTH"
+
+# Optional Armourer's Workshop bridge; the mixin is skipped when the mod is absent.
+[[dependencies.${mod_id}]]
+    modId="armourers_workshop"
+    type="optional"
+    versionRange="[3.4.0-beta.3,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Optional full-body NPC skin layers; no classes from this mod are bundled.
+[[dependencies.${mod_id}]]
+    modId="skinlayers3d"
+    type="optional"
+    versionRange="[1.12.0,)"
+    ordering="AFTER"
+    side="CLIENT"

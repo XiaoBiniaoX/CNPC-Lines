@@ -106,6 +106,9 @@ public final class PuppetWorkbench extends Screen {
     private final List<float[][]> quads=new ArrayList<>();
     private final List<SkeletonDefinition> quadBones=new ArrayList<>();
     private final List<net.minecraft.resources.ResourceLocation> quadTextures=new ArrayList<>();
+    // Clothing contributes to picking only; selection lines continue to use the body quads above.
+    private record PickFace(SkeletonDefinition bone,float[][] vertices) {}
+    private final List<PickFace> clothingPickFaces=new ArrayList<>();
     private final java.util.Map<net.minecraft.resources.ResourceLocation,boolean[][]> alphaMasks=new java.util.HashMap<>();
     private final List<List<float[]>> rings=new ArrayList<>();
     private final List<float[]> axisHandles=new ArrayList<>();
@@ -755,7 +758,7 @@ public final class PuppetWorkbench extends Screen {
         int floor=timeline-70;
         for(int x=left+8;x<right;x+=24)line(g,new float[]{(left+right)/2f,floor-42},new float[]{x,floor},0xFF303F48);
         for(int y=floor-36;y<=floor;y+=12)g.fill(left+8,y,right-8,y+1,0xFF303F48);
-        quads.clear();quadBones.clear();quadTextures.clear();rings.clear();axisHandles.clear();axisSteps.clear();shoulder=null;hinge=null;sideHinge=null;viewSelection=null;
+        quads.clear();quadBones.clear();quadTextures.clear();clothingPickFaces.clear();rings.clear();axisHandles.clear();axisSteps.clear();shoulder=null;hinge=null;sideHinge=null;viewSelection=null;
         {
             // Unsupported rigs still get their native model preview; never replace the NPC's model data.
             PuppetClient.preview=editableModel?npc:null;PuppetClient.viewport=editableModel?this:null;
@@ -934,6 +937,7 @@ public final class PuppetWorkbench extends Screen {
         },override);
     }
     public void projectQuad(SkeletonDefinition node,float[][] quad) {quads.add(quad);quadBones.add(node);quadTextures.add(PuppetClient.armorTexture!=null?PuppetClient.armorTexture:npc.textureLocation);}
+    public void projectClothingPickFace(SkeletonDefinition node,float[][] face) {clothingPickFaces.add(new PickFace(node,face));}
     public com.mojang.blaze3d.vertex.VertexConsumer projectBuffer(SkeletonDefinition node,com.mojang.blaze3d.vertex.VertexConsumer out) {
         return new net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper(out) {
             private final float[][] quad=new float[4][];
@@ -1203,6 +1207,12 @@ public final class PuppetWorkbench extends Screen {
             var q=quads.get(n);var texture=quadTextures.get(n);
             float depth=Math.min(hitDepth(x,y,q[0],q[1],q[2],texture),hitDepth(x,y,q[0],q[2],q[3],texture));
             if(depth<nearest){nearest=depth;hit=quadBones.get(n);}
+        }
+        for(var face:clothingPickFaces) {
+            var q=face.vertices();
+            float depth=hitDepth(x,y,q[0],q[1],q[2],null);
+            if(q.length==4)depth=Math.min(depth,hitDepth(x,y,q[0],q[2],q[3],null));
+            if(depth<nearest){nearest=depth;hit=face.bone();}
         }
         return hit;
     }

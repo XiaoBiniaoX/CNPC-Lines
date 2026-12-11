@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "top.cnpclines.mixin",
+  "plugin": "top.cnpclines.mixin.client.ArmourersMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "client.ArmourersModelPartMixin",
+    "client.ArmourersSkinRendererMixin"
+  ]
+}

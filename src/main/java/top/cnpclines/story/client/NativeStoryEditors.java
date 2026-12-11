@@ -49,7 +49,7 @@ final class NativeStoryEditors {
         GuiNPCInterface panel=gui;
         panel.mouseX=(int)x;panel.mouseY=(int)y;
         if(gui.hasSubGui()){panel=gui.getSubGui();panel.mouseX=(int)x;panel.mouseY=(int)y;}
-        gui.func_73864_a((int)x,(int)y,button);return true;
+        gui.mouseClicked((int)x,(int)y,button);return true;
     }
     static boolean drag(SubGuiInterface gui,double x,double y,int button){
         // CNPC text selection and scroll-thumb dragging run in drawScreen using these local coordinates.
@@ -58,7 +58,7 @@ final class NativeStoryEditors {
     }
     static boolean release(SubGuiInterface gui,double x,double y,int button){
         SubGuiInterface panel=gui.hasSubGui()?gui.getSubGui():gui;
-        panel.func_146286_b((int)x,(int)y,button);return true;
+        panel.mouseReleased((int)x,(int)y,button);return true;
     }
     static boolean wheel(SubGuiInterface gui,double amount){
         if(!gui.hasSubGui())return true;

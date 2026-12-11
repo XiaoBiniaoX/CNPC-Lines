@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "top.cnpclines.mixin",
+  "refmap": "refmap.cnpclines.json",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [],
+  "client": [
+    "client.PuppetModelBoxAccess",
+    "client.PuppetRenderContextMixin",
+    "client.PuppetModelPartMixin",
+    "client.PuppetArmorMixin",
+    "client.PuppetHeldItemMixin",
+    "client.PuppetItemMeshMixin"
+  ],
+  "server": []
+}

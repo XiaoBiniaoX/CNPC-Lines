@@ -5,7 +5,10 @@
   "refmap": "refmap.cnpclines.json",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "FactionVisualMixin"
+    "FactionVisualMixin",
+    "PuppetDataMixin",
+    "PuppetBehaviorMixin",
+    "PuppetMeleeMixin"
   ],
   "client": [
     "client.GuiNpcDisplayMixin",
@@ -14,7 +17,21 @@
     "client.FactionTextAreaAccess",
     "client.GuiGlobalStoryMixin",
     "client.StoryNativeWheelMixin",
-    "client.StoryTextWheelMixin"
+    "client.StoryTextWheelMixin",
+    "client.PuppetGuiMixin",
+    "client.PuppetScalePartMixin",
+    "client.PuppetHatMeshMixin",
+    "client.PuppetHeadwearMixin",
+    "client.PuppetBodyLayerMixin",
+    "client.PuppetLegLayerMixin",
+    "client.PuppetCloakLayerMixin",
+    "client.PuppetArmourersPoseMixin",
+    "client.PuppetArmourersHeadMixin",
+    "client.PuppetArmourersBodyMixin",
+    "client.PuppetArmourersLegsMixin",
+    "client.PuppetArmourersFeetMixin",
+    "client.PuppetArmourersPaintMixin",
+    "client.PuppetArmourersMeshMixin"
   ],
   "server": []
 }

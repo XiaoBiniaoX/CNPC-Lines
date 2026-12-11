@@ -78,7 +78,7 @@ public final class StoryWorkbench extends GuiNPCInterface {
     @Override public void keyTyped(char c,int key){
         if(prompt==null&&choices==null&&editor!=null&&!editLocked()
             && (editor.hasSubGui()||resourceView()&&nativeFocused&&key!=1&&key!=15
-                && !(GuiScreen.isCtrlKeyDown()&&(key==31||key==33||key==17||key==15)))){editor.func_73869_a(c,key);return;}
+                && !(GuiScreen.isCtrlKeyDown()&&(key==31||key==33||key==17||key==15)))){editor.keyTyped(c,key);return;}
         if(!keyPressed(key,0,0)&&c>=32)charTyped(c,0);
     }
 
@@ -209,7 +209,7 @@ public StoryDraft owner(){return owner;} public StoryReference reference(){retur
             editor.npc=npc;
             // Fit the original panel with one uniform scale, leaving four units on each side.
             nativeViewport=new StoryClip.Viewport(EX,EY,Math.min((EW-8f)/editor.xSize,(EH-8f)/editor.ySize));
-            editor.func_146280_a(mc,(int)(EW/nativeViewport.scale()),(int)(EH/nativeViewport.scale()));editor.parent=this;
+            editor.setWorldAndResolution(mc,(int)(EW/nativeViewport.scale()),(int)(EH/nativeViewport.scale()));editor.parent=this;
         } else editor=null;
         changed();refreshProperties();
         if(view>0&&view<4&&positions.isEmpty())layout();
@@ -427,7 +427,7 @@ public StoryDraft owner(){return owner;} public StoryReference reference(){retur
         changed();initGui();
     }
     private void confirm(String key,Runnable yes) {
-        mc.displayGuiScreen(new top.cnpclines.story.client.legacy.ConfirmGui(answer->{if(answer)yes.run();mc.displayGuiScreen(this);},
+        mc.displayGuiScreen(new top.cnpclines.story.client.legacy.ConfirmGui(answer->{if(answer)yes.run();if(receiving==this)mc.displayGuiScreen(this);},
             tr(key),tr("cnpclines.story.keep_other_tabs")));
     }
     private void revert() {
@@ -774,7 +774,7 @@ public StoryDraft owner(){return owner;} public StoryReference reference(){retur
     }
     void forgetReference(StoryReference ref){StoryDraft d=currentDraft();pendingReferences.removeIf(p->p.owner()==d&&p.reference().equals(ref)&&p.current());}
     void clearReference(StoryReference ref){if(editLocked())return;flush();forgetReference(ref);ref.apply(currentDraft(),-1);selectedEdge=null;propertyChanged();refreshProperties();refreshNativeRoot();}
-    private void refreshNativeRoot(){if(editor!=null&&!editor.hasSubGui())editor.func_73866_w_();}
+    private void refreshNativeRoot(){if(editor!=null&&!editor.hasSubGui())editor.initGui();}
     void clearOption(int slot){if(editLocked())return;forgetReference(new StoryReference(Relation.JUMP,slot,false));currentDraft().dialog.options.remove(slot);propertyChanged();}
 
     private void rebuildInspector(){properties.rebuild();}
@@ -939,7 +939,7 @@ public StoryDraft owner(){return owner;} public StoryReference reference(){retur
         g.pose().scale(nativeViewport.scale(),nativeViewport.scale(),1);
         StoryClip.Viewport previous=StoryClip.CURRENT.get();
         StoryClip.CURRENT.set(new StoryClip.Viewport(left+nativeViewport.x()*scale,top+nativeViewport.y()*scale,scale*nativeViewport.scale()));
-        try {editor.func_73863_a(editLocked()?-1000:(int)nativeViewport.localX(x),editLocked()?-1000:(int)nativeViewport.localY(y),partial);}
+        try {editor.drawScreen(editLocked()?-1000:(int)nativeViewport.localX(x),editLocked()?-1000:(int)nativeViewport.localY(y),partial);}
         finally {if(previous==null)StoryClip.CURRENT.remove();else StoryClip.CURRENT.set(previous);g.pose().popPose();g.disableScissor();}
     }
     private void renderNativePanel(Graphics g,int x,int y,float partial) {
@@ -1088,7 +1088,7 @@ public StoryDraft owner(){return owner;} public StoryReference reference(){retur
         search.tick();
         if(editor!=null&&(resourceView()||editor.hasSubGui())){
             StoryClip.Viewport previous=StoryClip.CURRENT.get();StoryClip.CURRENT.set(nativeViewport);
-            try{editor.func_73876_c();}finally{if(previous==null)StoryClip.CURRENT.remove();else StoryClip.CURRENT.set(previous);}
+            try{editor.updateScreen();}finally{if(previous==null)StoryClip.CURRENT.remove();else StoryClip.CURRENT.set(previous);}
         }
         if(ticks%20==0){changed();properties.rebuild();}
     }

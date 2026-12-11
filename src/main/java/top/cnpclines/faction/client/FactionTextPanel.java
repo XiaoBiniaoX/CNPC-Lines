@@ -22,6 +22,8 @@ final class FactionTextPanel {
     private final FontRenderer font;
     private final String key;
     private final Consumer<StyledText> textCommit;
+    private final Consumer<String> relationSelect;
+    private static final String[] RELATIONS = {"Friendly", "Neutral", "Hostile"};
     private final IntConsumer sizeCommit, colorCommit;
     private final Runnable close;
     private final List<GuiButton> buttons = new ArrayList<>();
@@ -33,10 +35,12 @@ final class FactionTextPanel {
     private String hint = "";
 
     FactionTextPanel(FontRenderer font, String key, StyledText text, int size, Consumer<StyledText> textCommit,
-            IntConsumer sizeCommit, IntConsumer colorCommit, Runnable close) {
+            IntConsumer sizeCommit, IntConsumer colorCommit, Consumer<String> relationSelect, Runnable close) {
         this.font = font; this.key = key; this.draft = text.legacy(); this.fontSize = size;
         this.textCommit = textCommit; this.sizeCommit = sizeCommit; this.colorCommit = colorCommit; this.close = close;
+        this.relationSelect = relationSelect;
     }
+    String relationKey() { return relationSelect == null ? null : key; }
     static int widthFor(int screenWidth) { return Math.max(160, Math.min(220, screenWidth * 2 / 5)); }
     private void button(int id, int x, int y, int w, int h, String label) {
         buttons.add(new GuiButton(id, x, y, w, h, label));
@@ -44,14 +48,23 @@ final class FactionTextPanel {
     void init(int width, int height) {
         syncText(); this.width = width; this.height = height; buttons.clear();
         button(9, width - 25, 4, 20, 20, "×");
-        sizeBox = new GuiTextField(20, font, width - 102, 30, 46, 18);
+        int offset = relationSelect == null ? 0 : 24;
+        if (relationSelect != null) {
+            int tabW = (width - 12) / 3;
+            for (int i = 0; i < RELATIONS.length; i++) {
+                button(40 + i, 6 + i * tabW, 29, tabW - 2, 20,
+                    I18n.format("cnpclines.faction.relation." + RELATIONS[i]));
+                buttons.get(buttons.size() - 1).enabled = !key.equals(RELATIONS[i]);
+            }
+        }
+        sizeBox = new GuiTextField(20, font, width - 102, 30 + offset, 46, 18);
         sizeBox.setMaxStringLength(2); sizeBox.setValidator(value -> value.matches("[0-9]*"));
         sizeBox.setText(Integer.toString(fontSize));
-        button(21, width - 52, 29, 22, 20, "−"); button(22, width - 28, 29, 22, 20, "+");
-        int contentH = Math.max(30, Math.min(96, height - 184));
+        button(21, width - 52, 29 + offset, 22, 20, "−"); button(22, width - 28, 29 + offset, 22, 20, "+");
+        int contentH = Math.max(30, Math.min(96, height - 184 - offset));
         if (colorCommit == null) {
-            area = new StyledTextArea(67, 6, 68, width - 12, contentH, draft);
-            int fmtY = 72 + contentH, bw = (width - 12) / 5;
+            area = new StyledTextArea(67, 6, 68 + offset, width - 12, contentH, draft);
+            int fmtY = 72 + offset + contentH, bw = (width - 12) / 5;
             String[] labels = {"bold", "underline", "italic", "clear", "reset"};
             for (int i = 0; i < labels.length; i++) button(200 + i, 6 + i * bw, fmtY, bw - 2, 18,
                 I18n.format("cnpclines.faction.format." + labels[i]));
@@ -73,6 +86,7 @@ final class FactionTextPanel {
             draft = value; textCommit.accept(draft);
         }
     }
+    void flush() { syncText(); syncSize(); }
     private void syncSize() {
         String value = sizeBox.getText();
         int size = value.isEmpty() ? 0 : Integer.parseInt(value);
@@ -95,10 +109,12 @@ final class FactionTextPanel {
         Gui.drawRect(0, 0, width, height, 0xEB101018);
         Gui.drawRect(width - 1, 0, width, height, 0xFF505068);
         font.drawString(font.trimStringToWidth(I18n.format("cnpclines.faction.size." + key), width - 60), 6, 10, 0xFFD700);
-        font.drawString(I18n.format("cnpclines.faction.font_size"), 6, 35, 0xCCCCCC);
+        int offset = relationSelect == null ? 0 : 24;
+        font.drawString(I18n.format("cnpclines.faction.font_size"), 6, 35 + offset, 0xCCCCCC);
         List<String> content = font.listFormattedStringToWidth(I18n.format(colorCommit == null
-            ? "cnpclines.faction.content" : "cnpclines.faction.reputation_readonly"), width - 12);
-        for (int i = 0; i < Math.min(3, content.size()); i++) font.drawString(content.get(i), 6, 54 + i * 11, 0xCCCCCC);
+            ? relationSelect == null ? "cnpclines.faction.content" : "cnpclines.faction.relation_preview"
+            : "cnpclines.faction.reputation_readonly"), width - 12);
+        for (int i = 0; i < Math.min(colorCommit == null ? 1 : 3, content.size()); i++) font.drawString(content.get(i), 6, 54 + offset + i * 11, 0xCCCCCC);
         if (area != null) area.drawScreen(mx, my);
         font.drawString(I18n.format(colorCommit == null ? "cnpclines.faction.selection_color" : "cnpclines.faction.format.color"), 6, paletteY - 12, 0x88CCFF);
         sizeBox.drawTextBox(); hexBox.drawTextBox();
@@ -123,6 +139,7 @@ final class FactionTextPanel {
             control.playPressSound(Minecraft.getMinecraft().getSoundHandler());
             int id = control.id;
             if (id == 9) close.run();
+            else if (id >= 40 && id < 43) { flush(); relationSelect.accept(RELATIONS[id - 40]); }
             else if (id == 21 || id == 22) { sizeBox.setText(Integer.toString(Math.max(6, Math.min(24, fontSize + (id == 21 ? -1 : 1))))); syncSize(); }
             else if (id == 31 && hexBox.getText().length() == 6) color(Integer.parseInt(hexBox.getText(), 16));
             else if (id >= 100 && id < 116) color(COLORS[id - 100]);
@@ -156,7 +173,7 @@ final class FactionTextPanel {
         }
         return true;
     }
-    void blur() { sizeBox.setFocused(false); hexBox.setFocused(false); if (area != null) { area.active = false; area.clicked = false; } }
+    void blur() { flush(); sizeBox.setFocused(false); hexBox.setFocused(false); if (area != null) { area.active = false; area.clicked = false; } }
     void tick() {
         sizeBox.updateCursorCounter(); hexBox.updateCursorCounter();
         if (area != null) {

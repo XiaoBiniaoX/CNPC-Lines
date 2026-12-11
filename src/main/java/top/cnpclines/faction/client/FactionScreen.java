@@ -43,6 +43,7 @@ public final class FactionScreen extends GuiScreen {
     private GuiButton saveButton;
     private float uiScale = 1;
     private FactionTextPanel textPanel;
+    private Faction textFaction;
 
     public FactionScreen(GuiNPCManageFactions parent, Faction selectedFaction) {
         this.parent = parent;
@@ -127,13 +128,20 @@ public final class FactionScreen extends GuiScreen {
     private NBTTagCompound visual(Faction faction) { return drafts.get(faction.id); }
     private int currentPoints(Faction f) { return points.getOrDefault(f.id, f.defaultPoints); }
     private int relation(Faction f) { return FactionStanding.relation(currentPoints(f), f.neutralPoints, f.friendlyPoints); }
-    private String relationKey(Faction f) { return relation(f) < 0 ? "Hostile" : relation(f) == 0 ? "Neutral" : "Friendly"; }
-    private int relationColor(Faction f) { return relation(f) < 0 ? 0xFF5555 : relation(f) == 0 ? 0xFFFF55 : 0x55FF55; }
+    private String relationKey(Faction f) {
+        if (textFaction == f && textPanel != null && textPanel.relationKey() != null) return textPanel.relationKey();
+        return relation(f) < 0 ? "Hostile" : relation(f) == 0 ? "Neutral" : "Friendly";
+    }
+    private int relationColor(Faction f) { return relationKey(f).equals("Hostile") ? 0xFF5555 : relationKey(f).equals("Neutral") ? 0xFFFF55 : 0x55FF55; }
     private StyledText text(Faction f, String key, String fallback) {
+        if (key.equals("Name") || key.equals("Title")) return name(f);
         NBTTagCompound v = visual(f);
         return new StyledText(v.hasKey(key) ? v.getString(key) : fallback, v.getString(key + "Spans")).legacy();
     }
-    private StyledText name(Faction f) { return new StyledText(f.name, visual(f).getString("NameSpans")).legacy(); }
+    private StyledText name(Faction f) {
+        NBTTagCompound v = visual(f);
+        return new StyledText(f.name, v.getString(v.hasKey("NameSpans") ? "NameSpans" : "TitleSpans")).legacy();
+    }
     private String relationFallback(String key) {
         if (key.equals("Friendly")) return I18n.format("faction.friendly");
         if (key.equals("Hostile")) return I18n.format("faction.unfriendly");
@@ -448,30 +456,37 @@ public final class FactionScreen extends GuiScreen {
     }
     private void editText(Faction f, String key, String fallback) {
         openText(f, key, text(f, key, fallback), value -> {
-            visual(f).setString(key, value.text);
-            visual(f).setString(key + "Spans", value.spans);
+            NBTTagCompound v = visual(f);
+            if (key.equals("Name") || key.equals("Title")) {
+                f.name = value.text;
+                v.setString("Title", value.text);
+                v.setString("NameSpans", value.spans);
+                v.setString("TitleSpans", value.spans);
+            } else {
+                v.setString(key, value.text);
+                v.setString(key + "Spans", value.spans);
+            }
         });
     }
-    private void editName(Faction f) {
-        openText(f, "Name", name(f), value -> {
-            f.name = value.text;
-            visual(f).setString("NameSpans", value.spans);
-        });
-    }
+    private void editName(Faction f) { editText(f, "Name", f.name); }
     private void openText(Faction f, String key, StyledText value, Consumer<StyledText> commit) {
         dragId = -1;
-        
+        if (textPanel != null) textPanel.blur();
+        textFaction = f;
         textPanel = new FactionTextPanel(fontRenderer, key, value, size(f, key), commit,
             next -> { visual(f).setInteger(key + "Size", next); clampScroll(); descriptionScroll = 0; },
-            key.equals("Points") ? rgb -> visual(f).setInteger("BarColor", rgb) : null, this::closeTextPanel);
+            key.equals("Points") ? rgb -> visual(f).setInteger("BarColor", rgb) : null,
+            key.equals("Friendly") || key.equals("Neutral") || key.equals("Hostile")
+                ? next -> editText(f, next, relationFallback(next)) : null, this::closeTextPanel);
         initGui();
     }
     private void editBar(Faction f) {
         openText(f, "Points", new StyledText(Integer.toString(currentPoints(f)), ""), value -> {});
     }
     private void closeTextPanel() {
+        textPanel.flush();
         textPanel = null;
-        
+        textFaction = null;
         initGui();
     }
     @Override protected void keyTyped(char ch, int key) throws IOException {
@@ -502,6 +517,7 @@ public final class FactionScreen extends GuiScreen {
 
     public void save() {
         if (!editable() || factions.isEmpty()) return;
+        if (textPanel != null) textPanel.flush();
         NBTTagCompound tag = new NBTTagCompound();
         NBTTagList list = new NBTTagList();
         for (Faction f : factions) {

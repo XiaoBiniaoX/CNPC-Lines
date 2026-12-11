@@ -11,6 +11,7 @@ public final class NetworkHandler {
     public static Consumer<OpenCustomBarOverlayPacket> overlay = packet -> {};
     public static Consumer<top.cnpclines.story.StoryPackets.Result> storyResult = packet -> {};
     public static Consumer<NBTTagCompound> factionSnapshot = data -> {};
+    public static Consumer<top.cnpclines.puppet.PuppetPackets.Snapshot> puppetSnapshot = packet -> {};
     public static final SimpleNetworkWrapper INSTANCE =
         NetworkRegistry.INSTANCE.newSimpleChannel("cnpclines:main");
 
@@ -26,6 +27,7 @@ public final class NetworkHandler {
         );
         FactionPackets.register();
         top.cnpclines.story.StoryPackets.register();
+        top.cnpclines.puppet.PuppetPackets.register();
     }
 
     public static void sendToPlayer(EntityPlayerMP player, OpenCustomBarOverlayPacket packet) {

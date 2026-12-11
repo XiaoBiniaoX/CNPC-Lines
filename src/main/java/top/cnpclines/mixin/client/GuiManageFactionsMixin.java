@@ -15,14 +15,14 @@ import top.cnpclines.faction.client.FactionScreen;
 @Mixin(value = GuiNPCManageFactions.class, remap = false)
 public class GuiManageFactionsMixin {
     @Shadow private Faction faction;
-    @Inject(method = "func_73866_w_()V", at = @At("TAIL"))
+    @Inject(method = {"initGui()V", "func_73866_w_()V"}, at = @At("TAIL"))
     private void cnpclines$buttons(CallbackInfo ci) {
         if (faction == null || faction.id < 0) return;
         GuiNPCManageFactions self = (GuiNPCManageFactions)(Object)this;
         self.addButton(new FactionEditorButton(18, self.guiLeft + 368, self.guiTop + 60, 45, 38, faction, false));
         self.addButton(new FactionEditorButton(19, self.guiLeft + 368, self.guiTop + 124, 45, 88, faction, true));
     }
-    @Inject(method = "func_146284_a(Lnet/minecraft/client/gui/GuiButton;)V", at = @At("HEAD"), cancellable = true)
+    @Inject(method = {"actionPerformed(Lnet/minecraft/client/gui/GuiButton;)V", "func_146284_a(Lnet/minecraft/client/gui/GuiButton;)V"}, at = @At("HEAD"), cancellable = true)
     private void cnpclines$open(GuiButton button, CallbackInfo ci) {
         if (button.id != 18) return;
         GuiNPCManageFactions self = (GuiNPCManageFactions)(Object)this;

@@ -12,13 +12,13 @@ import top.cnpclines.story.client.StoryWorkbench;
 
 @Mixin(value=GuiNPCGlobalMainMenu.class,remap=false)
 public class GuiGlobalStoryMixin {
-    @Inject(method="func_73866_w_()V",at=@At("TAIL"),require=1)
+    @Inject(method={"initGui()V","func_73866_w_()V"},at=@At("TAIL"),require=1)
     private void cnpclines$entry(CallbackInfo ci){
         GuiNPCGlobalMainMenu self=(GuiNPCGlobalMainMenu)(Object)this;
         GuiNpcButton last=self.getButton(16);
         self.addButton(new GuiNpcButton(180,self.guiLeft+6,last==null?self.guiTop+186:last.y,74,20,"cnpclines.story.open"));
     }
-    @Inject(method="func_146284_a(Lnet/minecraft/client/gui/GuiButton;)V",at=@At("HEAD"),cancellable=true,require=1)
+    @Inject(method={"actionPerformed(Lnet/minecraft/client/gui/GuiButton;)V","func_146284_a(Lnet/minecraft/client/gui/GuiButton;)V"},at=@At("HEAD"),cancellable=true,require=1)
     private void cnpclines$open(GuiButton button,CallbackInfo ci){
         if(button.id!=180)return;
         GuiNPCGlobalMainMenu self=(GuiNPCGlobalMainMenu)(Object)this;
